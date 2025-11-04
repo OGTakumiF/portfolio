@@ -1,16 +1,27 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Award, Briefcase, Code, Mail, Linkedin, ChevronDown, Trophy, BookOpen, Wrench, Zap, MapPin, Rocket, Star, Activity } from 'lucide-react';
 import * as THREE from 'three';
+
+// Define a type for our scene objects
+interface SceneRef {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  particleSystem: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
+  rings: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>[];
+  shapes: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[];
+}
 
 export default function Portfolio() {
   const [scrollY, setScrollY] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const canvasRef = useRef(null);
-  const sceneRef = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<SceneRef | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrollY(window.scrollY);
-    const handleMouseMove = (e) => {
+    // Give 'e' a specific type
+    const handleMouseMove = (e: MouseEvent) => {
       setMousePos({
         x: (e.clientX / window.innerWidth) * 2 - 1,
         y: -(e.clientY / window.innerHeight) * 2 + 1
@@ -74,7 +85,8 @@ export default function Portfolio() {
     scene.add(particleSystem);
 
     // Add glowing rings
-    const rings = [];
+    // Explicitly type 'rings'
+    const rings: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>[] = [];
     for (let i = 0; i < 3; i++) {
       const ringGeometry = new THREE.TorusGeometry(2 + i, 0.02, 16, 100);
       const ringMaterial = new THREE.MeshBasicMaterial({
@@ -90,7 +102,8 @@ export default function Portfolio() {
     }
 
     // Add geometric shapes
-    const shapes = [];
+    // Explicitly type 'shapes'
+    const shapes: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
     const geometries = [
       new THREE.OctahedronGeometry(0.3),
       new THREE.IcosahedronGeometry(0.3),
@@ -115,6 +128,7 @@ export default function Portfolio() {
       scene.add(shape);
     }
 
+    // This now matches the SceneRef type
     sceneRef.current = { scene, camera, renderer, particleSystem, rings, shapes };
 
     const animate = () => {
@@ -153,6 +167,7 @@ export default function Portfolio() {
   }, []);
 
   useEffect(() => {
+    // Check if sceneRef.current is set before accessing its properties
     if (sceneRef.current) {
       const { camera } = sceneRef.current;
       camera.position.x = mousePos.x * 0.5;
@@ -523,46 +538,10 @@ export default function Portfolio() {
         </div>
       </footer>
 
-      <style jsx>{`
-        @keyframes gradient-x {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-20px); }
-        }
-        @keyframes bounce-slow {
-          0%, 100% { transform: translate(-50%, 0); }
-          50% { transform: translate(-50%, 10px); }
-        }
-        @keyframes pulse-slow {
-          0%, 100% { opacity: 0.5; }
-          50% { opacity: 1; }
-        }
-        @keyframes spin-slow {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        .animate-gradient-x {
-          animation: gradient-x 3s ease infinite;
-        }
-        .animate-float {
-          animation: float 3s ease-in-out infinite;
-        }
-        .animate-bounce-slow {
-          animation: bounce-slow 2s ease-in-out infinite;
-        }
-        .animate-pulse-slow {
-          animation: pulse-slow 3s ease-in-out infinite;
-        }
-        .animate-spin-slow {
-          animation: spin-slow 3s linear infinite;
-        }
-        .bg-gradient-radial {
-          background: radial-gradient(circle, var(--tw-gradient-stops));
-        }
-      `}</style>
+      {/*
+        The <style jsx> tag was removed from here. 
+        All animations are now in src/index.css
+      */}
     </div>
   );
 }
